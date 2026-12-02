@@ -2,9 +2,9 @@
 
 ## Links — complete before submitting
 
-- **Live app URL:** [YOUR INPUT: deployed production https://...vercel.app URL]
+- **Live app URL:** https://docs-ajaia.vercel.app/
 - **Source:** https://github.com/abdmohd2003/docs-ajaia
-- **Walkthrough video:** [YOUR INPUT: video URL]
+- **Walkthrough video:** https://www.loom.com/share/f3c6a2af01494dabb7d0b378328edddd
 - **Reviewer instructions:** [YOUR INPUT: confirm production URL is accessible without your Vercel account; include any deployment protection instructions if necessary]
 
 ## Included deliverables
