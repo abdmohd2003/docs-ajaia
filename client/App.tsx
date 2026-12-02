@@ -201,6 +201,9 @@ export default function App() {
   const disabled = busy || loading || !user;
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">
+        Skip to documents
+      </a>
       <aside className="sidebar">
         <a
           className="brand"
@@ -236,6 +239,7 @@ export default function App() {
               key={key}
               className={`nav-item ${section === key ? "selected" : ""}`}
               disabled={busy}
+              aria-current={section === key && !active ? "page" : undefined}
               onClick={() => goHome(key)}
             >
               <Icon size={18} />
@@ -249,9 +253,10 @@ export default function App() {
             <FileText size={23} />
             <Users size={17} />
           </span>
-          <strong>Good ideas grow together.</strong>
+          <strong>A shared space to write.</strong>
           <p>
-            Share a document and give someone a place to add their thinking.
+            Invite someone to a draft. Save your changes, then pick up where you
+            left off.
           </p>
         </div>
         <div className="identity">
@@ -268,6 +273,8 @@ export default function App() {
                 setActive(undefined);
                 setDirty(false);
                 setDocs([]);
+                setSection("all");
+                setSearch("");
                 setNotice("");
                 setUser(users.find((u) => u.id === e.target.value));
               }}
@@ -290,10 +297,13 @@ export default function App() {
           authentication.
         </p>
       </aside>
-      <main className="main">
+      <main className="main" id="main-content" tabIndex={-1}>
         <header className="topbar">
           <span className="breadcrumb">
-            Workspace <span>/</span> {active ? "Editor" : "Documents"}
+            Workspace <span aria-hidden="true">/</span>{" "}
+            <span className="breadcrumb-current">
+              {active ? active.title : "Documents"}
+            </span>
           </span>
           <span className="demo-badge">Demo workspace</span>
         </header>
@@ -343,38 +353,26 @@ export default function App() {
                       ? "Shared with you"
                       : "Your documents"}
                 </h1>
-                <p>
-                  A place for first drafts, fresh ideas, and working together.
-                </p>
+                <p>Your drafts and shared work, all in one place.</p>
               </div>
-              <button
-                className="secondary"
-                disabled={disabled}
-                onClick={() => input.current?.click()}
-              >
-                <Upload size={17} />
-                Import file
-              </button>
-            </div>
-            <div className="start-writing">
-              <div className="paper-illustration" aria-hidden="true">
-                <div />
-                <span />
-                <span />
-                <span />
+              <div className="dashboard-actions">
+                <button
+                  className="secondary"
+                  disabled={disabled}
+                  onClick={() => input.current?.click()}
+                >
+                  <Upload size={17} />
+                  Import file
+                </button>
+                <button
+                  className="primary"
+                  disabled={disabled}
+                  onClick={() => void create()}
+                >
+                  <Plus size={18} />
+                  New document
+                </button>
               </div>
-              <div>
-                <h2>What’s on your mind?</h2>
-                <p>Start with a blank page. See where it takes you.</p>
-              </div>
-              <button
-                className="secondary"
-                disabled={disabled}
-                onClick={() => void create()}
-              >
-                <Plus size={18} />
-                Blank document
-              </button>
             </div>
             <div className="library-heading">
               <h2>
@@ -400,9 +398,17 @@ export default function App() {
               as plain text.
             </p>
             {loading ? (
-              <div className="empty" role="status">
-                <LoaderCircle className="spin" size={25} />
-                <h3>Loading your documents…</h3>
+              <div role="status" aria-label="Loading your documents">
+                <span className="visually-hidden">Loading your documents…</span>
+                <div className="document-grid" aria-hidden="true">
+                  {[0, 1, 2].map((i) => (
+                    <div className="document-skeleton" key={i}>
+                      <span />
+                      <span />
+                      <span />
+                    </div>
+                  ))}
+                </div>
               </div>
             ) : error && docs.length === 0 ? (
               <div className="empty">
@@ -446,43 +452,55 @@ export default function App() {
                 )}
               </div>
             ) : (
-              <div className="document-table">
-                <div className="table-head">
-                  <span>Document name</span>
-                  <span>Access</span>
-                  <span>Last updated</span>
-                </div>
+              <div className="document-grid">
                 {filtered.map((doc) => (
                   <button
-                    className="document-row"
+                    className="document-card"
                     key={doc.id}
                     disabled={busy}
+                    aria-label={`Open ${doc.title}`}
                     onClick={() => void open(doc)}
                   >
                     <span
-                      className={`document-icon ${doc.ownerId !== user?.id ? "shared-icon" : ""}`}
+                      className={`card-preview ${doc.ownerId !== user?.id ? "shared-preview" : ""}`}
+                      aria-hidden="true"
                     >
-                      <FileText size={23} />
-                    </span>
-                    <span className="doc-info">
-                      <strong>{doc.title}</strong>
-                      <span>
-                        {doc.preview || "A blank page, ready for your ideas."}
+                      <span className="preview-page">
+                        <span className="preview-title">{doc.title}</span>
+                        <span className="preview-copy">
+                          {doc.preview || "A blank page, ready for your ideas."}
+                        </span>
+                      </span>
+                      <span className="card-open">
+                        <FolderOpen size={15} />
+                        Open document
                       </span>
                     </span>
-                    <span
-                      className={`access-label ${doc.ownerId === user?.id ? "owned" : "shared"}`}
-                    >
-                      {doc.ownerId === user?.id ? (
-                        "Owned by you"
-                      ) : (
-                        <>
-                          <Users size={13} />
-                          Shared by {doc.ownerName.split(" ")[0]}
-                        </>
-                      )}
+                    <span className="card-details">
+                      <span className="card-title-row">
+                        <span className="document-icon">
+                          <FileText size={19} />
+                        </span>
+                        <strong>{doc.title}</strong>
+                      </span>
+                      <span className="card-meta">
+                        <span
+                          className={`access-label ${doc.ownerId === user?.id ? "owned" : "shared"}`}
+                        >
+                          {doc.ownerId === user?.id ? (
+                            "Owned by you"
+                          ) : (
+                            <>
+                              <Users size={13} />
+                              Shared by {doc.ownerName.split(" ")[0]}
+                            </>
+                          )}
+                        </span>
+                        <time dateTime={doc.updatedAt}>
+                          {date(doc.updatedAt)}
+                        </time>
+                      </span>
                     </span>
-                    <time dateTime={doc.updatedAt}>{date(doc.updatedAt)}</time>
                   </button>
                 ))}
               </div>
@@ -492,7 +510,7 @@ export default function App() {
                 <Users size={15} />A small space to write, share, and make
                 progress.
               </span>
-              <span>Saved in PostgreSQL</span>
+              <span>Save a draft. Share an idea.</span>
             </footer>
           </div>
         )}
@@ -624,7 +642,7 @@ function DocumentEditor({
   const count =
     editor?.getText().trim().split(/\s+/).filter(Boolean).length || 0;
   return (
-    <div className="editor-layout">
+    <div className="editor-layout" aria-busy={saving}>
       <div className="editor-navigation">
         <button className="text-button" onClick={onBack} disabled={saving}>
           <ChevronLeft size={18} />
@@ -633,26 +651,33 @@ function DocumentEditor({
         <div className="editor-actions">
           <span
             role="status"
-            className={`save-state ${error ? "failed" : dirty ? "pending" : ""}`}
+            className={`save-state ${saving ? "saving" : error ? "failed" : dirty ? "pending" : "saved"}`}
           >
-            {saving ? (
-              <>
-                <LoaderCircle size={15} className="spin" />
-                Saving…
-              </>
-            ) : error ? (
-              <>
-                <AlertCircle size={15} />
-                Save failed
-              </>
-            ) : dirty ? (
-              "Unsaved changes"
-            ) : (
-              <>
-                <Check size={15} />
-                All changes saved
-              </>
-            )}
+            <span
+              key={
+                saving ? "saving" : error ? "error" : dirty ? "dirty" : "saved"
+              }
+              className="save-state-content"
+            >
+              {saving ? (
+                <>
+                  <LoaderCircle size={15} className="spin" />
+                  Saving…
+                </>
+              ) : error ? (
+                <>
+                  <AlertCircle size={15} />
+                  Save failed
+                </>
+              ) : dirty ? (
+                "Unsaved changes"
+              ) : (
+                <>
+                  <Check size={15} />
+                  All changes saved
+                </>
+              )}
+            </span>
           </span>
           {doc.ownerId === user.id ? (
             <button
@@ -817,6 +842,9 @@ function DocumentEditor({
       </div>
       <div className="paper-area">
         <div className="document-paper">
+          <div className="paper-caption" aria-hidden="true">
+            Folio <span>Shared writing space</span>
+          </div>
           <EditorContent editor={editor} />
         </div>
       </div>
@@ -915,7 +943,7 @@ function ShareDialog({
           <X size={20} />
         </button>
       </div>
-      <h2 id="share-heading">A little better, together.</h2>
+      <h2 id="share-heading">Share document</h2>
       <p>
         Share “{doc.title}” with another demo user. They’ll be able to open and
         edit it.

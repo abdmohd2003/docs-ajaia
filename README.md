@@ -95,6 +95,12 @@ Open http://localhost:3001; Express serves `dist/client`. In production, the ser
 
 Follow [DEPLOYMENT.md](DEPLOYMENT.md) for exact GitHub, Neon Free, and Vercel Hobby steps using the free `vercel.app` URL. No domain purchase is needed. No cloud services have been created and the application has not been deployed during this session.
 
+## Interface and motion
+
+The document library uses responsive preview cards populated from saved document content. The editor keeps a quiet page surface, a sticky formatting toolbar, and visible save feedback. The mobile toolbar scrolls horizontally so controls stay usable without widening the page; the smallest action bar stacks instead of clipping.
+
+Motion uses CSS only: short button hover/press responses, a 2px card lift on precise pointers, a short dialog entrance, and keyed save-feedback/check transitions. `prefers-reduced-motion: reduce` disables animations and transitions and removes interaction transforms. Native selects keep the operating system's accessible behavior. There are no animation-library dependencies. A keyboard skip link and current-section semantics are included.
+
 ## Limitations and next improvements
 
 - Demo identity switching is impersonation by design. Add real authentication and derive identity from a verified session before handling private data.

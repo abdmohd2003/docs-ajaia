@@ -22,3 +22,14 @@ Date: December 3, 2026 (Asia/Kolkata).
 - No exhaustive mobile-device, screen-reader, browser compatibility, load, or offline-recovery testing was performed. Browser network failure UI was not independently simulated; the observed failed save was a real stale-version conflict.
 
 No real authentication, real-time merge, deployed URL, or personal testing by the user is claimed.
+
+## UI polish follow-up — December 3, 2026
+
+- Changed the library to document preview cards, refined spacing/type hierarchy, simplified the library header, improved the editor surface and sharing dialog, and added CSS micro-interactions without dependencies. Backend routes, storage, editor schema, API configuration, and Vercel configuration were unchanged.
+- Re-ran `npm run build` and all 20 PostgreSQL tests successfully. The existing non-failing editor bundle-size warning remains.
+- Browser tested creation, title changes, bold formatting, explicit saving, reopening after refresh, owner sharing with Jordan, switching identities, finding a shared document, and saving a recipient edit from a 390px viewport. Confirmed the owner could reopen that mobile edit with formatting preserved.
+- Checked the library at 1440px, 768px, and 390px and the editor/dialog at 320px. Read DOM dimensions to verify page width matched viewport width. Fixed a 2px owner-action overflow at 320px and rechecked: page width 320px; controls ended at 305px. Confirmed the mobile save button was 44px tall and the formatting toolbar scrolled internally instead of widening the page.
+- Checked the no-results search state and saved desktop/mobile screenshots in the Codex output folder.
+- Inspected the browser's loaded reduced-motion CSS rule: animations and transitions are disabled, pointer transforms are removed, and the saved check remains visible. The OS reduced-motion setting was not toggled/emulated; this is a loaded-rule check, not a claim of an OS-level test.
+- The browser file chooser opened, but selecting the example did not produce an observable import outcome in the browser automation. Browser upload remains unverified. Automated `.txt`/`.md` import and persistence/validation/boundary tests all passed.
+- No deployment was performed. Vercel hosting still needs the user's account steps and hosted smoke test.

@@ -31,3 +31,11 @@ See `VERIFICATION.md` for exact completed checks and the limits. Codex ran the T
 - **[YOUR INPUT]** Describe any other AI tools you actually used, if any; none are assumed here.
 - **[YOUR INPUT]** Complete deployment/account steps, verify the hosted app, and enter the real URLs in `SUBMISSION.md`.
 - **[YOUR INPUT]** Record a walkthrough and explain the remaining limitations honestly.
+
+## UI polish follow-up
+
+The user requested a visible UI improvement, subtle motion, reduced-motion support, mobile checks, and a check for Ponytail, Taste, Unslop, Playwright, Context7, Impeccable, and REA. Codex found the local Taste and frontend-design skills and Playwright controls in the built-in browser. Plugin discovery found Context7 available but not installed. No accessible Ponytail, Unslop, Impeccable, or REA tool was found. No additional plugin or animation dependency was installed. The typography and interaction guidance relevant to this document application was applied; a marketing-page effects pipeline was not applied to the editor.
+
+Codex consulted the public React Bits and Code and Chill Store pages for general interaction inspiration, without copying their component source, templates, assets, or signature effects. It implemented original CSS transitions/keyframes, responsive document cards, clearer save feedback, and improved touch layouts. Browser tests and their limits are recorded in the follow-up section of `VERIFICATION.md`.
+
+The user initially requested a separate branch, then explicitly changed the instruction to merge the update. Codex prepared the verified UI update for `main`; no deployment was requested or performed. This does not claim personal review or testing by the user.
